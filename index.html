@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="АвтоКалькулятор">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>АвтоКалькулятор</title>
+  <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="scene" aria-hidden="true">
+    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d4a"/><stop offset="0.3" stop-color="#3a1630"/><stop offset="1" stop-color="#0d0a17"/></linearGradient>
+        <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2a0" stop-opacity="0.4"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="390" height="844" fill="url(#sky)"/>
+      <path d="M80 0h40l70 270H0z M270 0h40l80 270H200z" fill="url(#beam)"/>
+    </svg>
+    <div class="light one"></div>
+    <div class="light two"></div>
+  </div>
+  <header class="app-header">
+    <h1 id="screenTitle">Карточка</h1>
+  </header>
+
+  <main>
+
+      <section id="tab-card" class="tab active">
+      <div id="hero">
+        <div id="heroSub"></div>
+        <h2 id="heroTitle">Новая машина</h2>
+        <svg viewBox="30 130 340 145" aria-hidden="true">
+          <path d="M38 238c0-26 14-36 44-40l40-38c10-9 22-12 40-12h56c22 0 36 8 52 24l26 26c40 6 58 16 58 40v10H38z" fill="#07050d" stroke="#ff8a3d" stroke-width="2"/>
+          <path d="M136 196l30-28c5-4 10-6 18-6h24v34z M220 162h4c14 0 24 4 36 16l18 18h-58z" fill="#3b4a86"/>
+          <g fill="#07050d" stroke="#ffb06b" stroke-width="3"><circle cx="102" cy="248" r="25"/><circle cx="292" cy="248" r="25"/></g>
+          <g fill="#ffb06b"><circle cx="102" cy="248" r="9"/><circle cx="292" cy="248" r="9"/></g>
+        </svg>
+      </div>
+      <div class="card">
+        <div class="card-title">Автомобиль</div>
+        <div class="field">
+          <label>Марка</label>
+          <select id="brandSelect"></select>
+        </div>
+        <div class="field">
+          <label>Модель</label>
+          <select id="modelSelect"></select>
+        </div>
+        <div class="field">
+          <label>Поколение</label>
+          <select id="genSelect"></select>
+        </div>
+        <div class="field">
+          <label>Двигатель</label>
+          <select id="engineSelect"></select>
+        </div>
+        <div class="field">
+          <label>Госномер</label>
+          <input id="plateInput" type="text" placeholder="А123ВС 68" autocomplete="off">
+          <div id="plateHints"></div>
+        </div>
+        <div class="field">
+          <label>Пробег, км</label>
+          <input id="mileageInput" type="number" inputmode="numeric" placeholder="45000">
+        </div>
+        <button id="carHistoryBtn" class="btn">История по номеру</button>
+      </div>
+
+      <div class="card" id="carsInWorkCard">
+        <div class="card-title">Машины в работе</div>
+        <div id="carsInWork" class="chips"></div>
+        <button id="newCarBtn" class="btn primary">+ Новая машина</button>
+        <button id="bookFromCardBtn" class="btn">Записать на дату</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Работы</div>
+        <div class="field">
+          <input id="searchInput" type="search" placeholder="Поиск по прайсу...">
+        </div>
+        <div id="worksList" class="works-list"></div>
+        <div id="searchResults" class="works-list" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Работы по авто</div>
+        <div id="carWorks" class="works-list"></div>
+        <div class="field inline">
+          <span>Скидка, %</span>
+          <input id="discountInput" type="number" inputmode="decimal" value="0" style="width:80px;text-align:right;">
+        </div>
+        <div class="total-row">
+          <span>Итого</span>
+          <span id="carTotal" class="total-value">0 ₽</span>
+        </div>
+        <div class="hint">Оплата</div>
+        <div class="segmented pay-row" id="cardPay">
+          <button class="seg-btn" data-pay="cash">Наличные</button>
+          <button class="seg-btn" data-pay="transfer">Перевод</button>
+          <button class="seg-btn" data-pay="debt">Долг</button>
+        </div>
+        <button id="copyBtn" class="btn primary">Отправить клиенту</button>
+        <button id="finishBtn" class="btn">Завершить</button>
+      </div>
+    </section>
+    <!-- Вкладка 2: История -->
+<section id="tab-book" class="tab">
+  <div class="card">
+    <div id="dayStrip" class="day-strip"></div>
+    <div class="field">
+      <label for="bookDate">Дата</label>
+      <input id="bookDate" type="date">
+    </div>
+  </div>
+  <div id="bookList"></div>
+  <form id="bookForm" class="card">
+    <div class="card-title">Записать на этот день</div>
+    <div class="field"><label for="bookTime">Время</label><input id="bookTime" type="time" required></div>
+    <div class="field"><label for="bookBrand">Марка</label><select id="bookBrand"></select></div>
+    <div class="field"><label for="bookModel">Модель</label><select id="bookModel"></select></div>
+    <div class="field"><label for="bookGen">Поколение</label><select id="bookGen"></select></div>
+    <div class="field"><label for="bookDays">Сколько дней</label><input id="bookDays" type="number" inputmode="numeric" min="1" max="30" value="1"></div>
+    <div class="field"><label for="bookPlate">Госномер</label><input id="bookPlate" type="text" placeholder="А123ВС 68"></div>
+    <div class="field"><label for="bookName">Клиент</label><input id="bookName" type="text" placeholder="Имя"></div>
+    <div class="field"><label for="bookPhone">Телефон</label><input id="bookPhone" type="tel" placeholder="+7"></div>
+    <div class="field"><label for="bookNote">Что сделать</label><input id="bookNote" type="text" placeholder="Замена генератора"></div>
+    <div class="field"><label for="bookSearch">Работы из прайса</label><input id="bookSearch" type="search" placeholder="Поиск по прайсу..."></div>
+    <div id="bookResults" class="works-list"></div>
+    <div id="bookWorks" class="works-list"></div>
+    <div class="total-row"><span>Предварительно</span><span id="bookTotal" class="total-value">0 ₽</span></div>
+    <button type="submit" id="bookSubmit" class="btn primary">Записать</button>
+  </form>
+</section>
+
+<section id="tab-history" class="tab">
+  <div class="card">
+    <div class="field">
+      <label>Месяц</label>
+      <select id="monthSelect"></select>
+    </div>
+    <div class="field">
+      <label>Статус</label>
+      <select id="statusFilter">
+        <option value="all">Все</option>
+        <option value="work">В работе</option>
+        <option value="done">Завершённые</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Поиск по номеру</label>
+      <input id="historySearchInput" type="search" placeholder="А123ВС 68">
+    </div>
+    <div class="total-row">
+      <span id="monthSummary">0 машин</span>
+    </div>
+  </div>
+  <div id="historyList"></div>
+</section>
+
+    <!-- Вкладка 3: Доход -->
+    <section id="tab-income" class="tab">
+      <div class="card">
+        <div class="segmented" id="periodRow">
+          <button class="seg-btn" data-period="day">День</button>
+          <button class="seg-btn" data-period="week">Неделя</button>
+          <button class="seg-btn" data-period="month">Месяц</button>
+          <button class="seg-btn" data-period="year">Год</button>
+        </div>
+        <div class="period-nav">
+          <button id="periodPrev" class="icon-btn" aria-label="Назад">‹</button>
+          <span id="periodLabel"></span>
+          <button id="periodNext" class="icon-btn" aria-label="Вперёд">›</button>
+        </div>
+        <div class="income-grid">
+          <div class="income-item">
+            <div class="income-label">Машин всего</div>
+            <div class="income-value" id="incomeCarsTotal">0</div>
+          </div>
+          <div class="income-item">
+            <div class="income-label">В работе</div>
+            <div class="income-value" id="incomeCarsWork">0</div>
+          </div>
+          <div class="income-item">
+            <div class="income-label">Завершено</div>
+            <div class="income-value" id="incomeCarsDone">0</div>
+          </div>
+          <div class="income-item">
+            <div class="income-label">Общая сумма</div>
+            <div class="income-value" id="incomeTotal">0 ₽</div>
+          </div>
+          <div class="income-item">
+            <div class="income-label">В кассе (завершённые)</div>
+            <div class="income-value" id="incomeDone">0 ₽</div>
+          </div>
+          <div class="income-item">
+            <div class="income-label">Наличные</div>
+            <div class="income-value" id="incomeCash">0 ₽</div>
+          </div>
+          <div class="income-item">
+            <div class="income-label">Перевод</div>
+            <div class="income-value" id="incomeTransfer">0 ₽</div>
+          </div>
+          <div class="income-item">
+            <div class="income-label">Долг</div>
+            <div class="income-value" id="incomeDebt">0 ₽</div>
+          </div>
+          <div class="income-item accent">
+            <div class="income-label">Ваша доля <span id="incomeShareLabel">50%</span></div>
+            <div class="income-value" id="incomeShare">0 ₽</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" id="chartTitle">По месяцам</div>
+        <div id="incomeChart" class="chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Долги</div>
+        <div id="debtList"></div>
+      </div>
+      <div id="incomeList"></div>
+    </section>
+
+    <!-- Вкладка 4: Настройки -->
+    <section id="tab-settings" class="tab">
+      <div class="card">
+        <div class="card-title">Цены</div>
+        <div class="field">
+          <label>Региональный процент</label>
+          <input id="regionPercentInput" type="number" inputmode="decimal" value="-25">
+        </div>
+        <p class="hint">Округление до 50 ₽. Применяется к общим ценам, кроме фиксированных и прайсов моделей.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Доход</div>
+        <div class="field">
+          <label>Ваша доля, %</label>
+          <input id="sharePercentInput" type="number" inputmode="decimal" value="50">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Тема</div>
+        <div class="segmented">
+          <button id="themeLight" class="seg-btn">Светлая</button>
+          <button id="themeDark" class="seg-btn">Тёмная</button>
+          <button id="themeAuto" class="seg-btn">Авто</button>
+          <button id="themeFire" class="seg-btn">Яркая</button>
+        </div>
+        <div class="segmented" id="colorRow">
+          <button class="seg-btn" data-color="fire">Оранж</button>
+          <button class="seg-btn" data-color="ocean">Синий</button>
+          <button class="seg-btn" data-color="emerald">Зелёный</button>
+          <button class="seg-btn" data-color="ruby">Красный</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Справочник моделей</div>
+        <div class="field inline">
+          <span>Моделей в справочнике</span>
+          <span id="modelsCount" class="badge">0</span>
+        </div>
+        <button id="importModelsBtn" class="btn primary">Загрузить файл с ценами</button>
+        <input id="importModelsFile" type="file" accept="application/json" style="display:none">
+        <button id="clearModelsBtn" class="btn danger">Очистить справочник</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">База данных</div>
+        <button id="exportBtn" class="btn">Экспорт в JSON</button>
+        <input id="importFile" type="file" accept="application/json" style="display:none">
+        <button id="importBtn" class="btn">Импорт из JSON</button>
+        <input id="appendFile" type="file" accept="application/json,.json" style="display:none">
+        <button id="appendBtn" class="btn">Добавить историю из файла</button>
+        <button id="resetPriceBtn" class="btn danger">Сбросить прайс</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="card"><span>Карточка</span></button>
+    <button class="tab-btn" data-tab="book"><span>Запись</span></button>
+    <button class="tab-btn" data-tab="history"><span>История</span></button>
+    <button class="tab-btn" data-tab="income"><span>Доход</span></button>
+    <button class="tab-btn" data-tab="settings"><span>Настройки</span></button>
+  </nav>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Машина</h2>
+        <button id="modalClose" class="modal-close">✕</button>
+      </div>
+      <div id="modalBody"></div>
+      <div class="hint">Оплата</div>
+      <div class="segmented pay-row" id="modalPay">
+          <button class="seg-btn" data-pay="cash">Наличные</button>
+          <button class="seg-btn" data-pay="transfer">Перевод</button>
+          <button class="seg-btn" data-pay="debt">Долг</button>
+        </div>
+      <div class="modal-actions">
+        <button id="modalCopy" class="btn primary">Отправить чек</button>
+        <button id="modalRestore" class="btn">Вернуть в работу</button>
+        <button id="modalDelete" class="btn danger">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+   <div id="genModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Переборка генератора</h2>
+        <button id="genModalClose" class="modal-close">✕</button>
+      </div>
+      <div class="field">
+        <label>Категория генератора (КФ)</label>
+        <select id="genCategorySelect"></select>
+      </div>
+      <div id="genBrandsHint" class="hint" style="margin:6px 0 8px;"></div>
+      <div id="genWorksList" class="works-list"></div>
+      <div class="modal-actions">
+        <button id="genAddBtn" class="btn primary">Добавить выбранные</button>
+      </div>
+    </div>
+  </div>
+
+   <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+  </script>
+</body>
+</html>
